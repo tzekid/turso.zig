@@ -1,77 +1,115 @@
 # turso.zig
 
+Open a [Turso](https://github.com/tursodatabase/turso) database and query it
+from Zig without running a database server. Use `:memory:` for a temporary
+database or a file path such as `app.db` to keep data between runs. Turso
+runs in the application process and aims for SQLite compatibility.
+
+This is an unofficial, pre-1.0 binding to Turso's public SDK Kit. The Zig API
+may change before 1.0.
+
 [![CI](https://github.com/tzekid/turso.zig/actions/workflows/ci.yml/badge.svg)](https://github.com/tzekid/turso.zig/actions/workflows/ci.yml)
 [![Zig master](https://img.shields.io/badge/Zig-master-f7a41d)](https://ziglang.org/download/)
 [![MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-A small, unofficial Zig binding for the
-[Turso](https://github.com/tursodatabase/turso) database.
+[First program](#first-program) · [Ownership](#ownership-basics) · [Install](#install) · [Examples](#runnable-examples) · [SDK Kit coverage](#sdk-kit-coverage) · [Platforms](#platforms-and-validation)
 
->Turso is an in-process SQL database written in Rust and designed for SQLite
-compatibility. This package builds or links Turso's public SDK Kit C library,
-exposes its C API under `turso.raw`, and provides a safer Zig API for normal
-use. A Zig program can open an in-memory or local file database without running
-a separate database server. Remote synchronization is available as an opt-in
-module.
+## First program
+
+On `master`, this in-memory query binds a Zig string to `?1` and prints `Ada`.
+
+~~~zig
+const std = @import("std");
+const turso = @import("turso");
+
+pub fn main(init: std.process.Init) !void {
+    var database = try turso.Database.open(init.gpa, .{ .path = ":memory:" });
+    defer database.deinit();
+    var connection = try database.connect(.{});
+    defer connection.deinit();
+
+    var rows = try connection.queryParams("SELECT ?1 AS name", .{"Ada"}, .{});
+    defer rows.deinit();
+    while (try rows.next()) |row| {
+        std.debug.print("{s}\n", .{try row.get([]const u8, 0)});
+    }
+}
+~~~
+
+## Ownership basics
+
+![A Row borrows its statement's current text and blob bytes. Copy a value before advancing to keep it.](docs/images/row-lifetime.svg)
+
+The next `rows.next()` invalidates the current `Row` and its text and blob
+slices, even when it returns `null`. Finishing, cancelling, or releasing
+`Rows` also ends the borrow. To keep one column, call
+`row.toOwned(allocator, index)` while the row is current. Call
+`deinit(allocator)` on the copy when finished.
+
+When decoding a struct with `rows.nextAs(T, allocator, .{})`, use `[]u8` for
+owned text or `turso.OwnedValue` for an owned SQL value. A `[]const u8` field
+still borrows. Free each owned field with the same allocator.
+
+Only one execution or `Rows` lease can be active per connection. Call `finish`,
+`cancel`, or `deinit` on the rows before starting another operation. Release
+child handles before their parents. The wrapper checks destruction order but cannot
+detect a copied owner. Treat `Database`, `Connection`, `Statement`, `Rows`,
+`Transaction`, sync operations, and owned values as move-only. See the
+[ownership contract](docs/API.md) and [callback lifetimes](docs/CALLBACKS.md).
+
+## Safe Zig API and `turso.raw`
+
+- Use `turso.Database` and `turso.Connection` for blocking SQL with checked
+  bindings, typed rows, and Zig errors. Remote sync uses a separate, opt-in
+  [module](#optional-remote-sync).
+- Use `turso.raw.c` for declarations translated from the pinned
+  [C header](include/turso.h), including `turso.raw.c.turso_statement_step`.
+  The caller manages native handles, status codes, and pointer lifetimes.
+  The [SDK Kit coverage table](#sdk-kit-coverage) lists the differences.
 
 ## Install
 
-The code examples on this page use `master` and need:
-
-- Zig `0.18.0-dev.253+16d31ceed`
-- Rust and Cargo 1.88 or newer
-- a C toolchain
-
-Choose the compiler together with the release channel:
+The default build compiles Turso's Rust database engine from source and needs
+Rust and Cargo 1.88 or newer and a C toolchain. Choose Zig to match the binding.
 
 | Channel | Zig | Turso SDK Kit |
 | --- | --- | --- |
 | `v0.1.0` release tag | `0.16.0` | `v0.7.0` |
 | `v0.1.1-stable` maintenance branch | `0.16.0` | `v0.7.1` |
-| `master` | `0.18.0-dev.253+16d31ceed` | `0.8.0-pre.2`, pinned commit below |
+| `master` (examples on this page) | `0.18.0-dev.253+16d31ceed` | `0.8.0-pre.2` |
 
-Add the current tagged release using its matching compiler and
-[release documentation](https://github.com/tzekid/turso.zig/tree/v0.1.0):
+For the tagged release, use Zig `0.16.0` and the
+[release documentation](https://github.com/tzekid/turso.zig/tree/v0.1.0).
 
 ```sh
 zig fetch --save=turso git+https://github.com/tzekid/turso.zig#v0.1.0
 ```
 
-The first build can take a while because the default backend compiles Turso
-from source. `v0.1.0` pins Turso SDK Kit `v0.7.0`.
-
-`master` contains unreleased `0.1.1` work. It pins Zig `0.18.0-dev.253+16d31ceed` and Turso
-`main` commit `6e527a75595576790566f3d36560fbe95c5d87a2` (declared upstream
-version `0.8.0-pre.2`). Upstream updates are deliberate changes, not automated
-tracking. Until Turso moves to a stable release, `master` is the latest code
-rather than a release candidate. Its pins remain exact and reproducible:
+To run the example above, use `master`. It contains unreleased binding
+`0.1.1` work and pins Turso's `main` at
+`6e527a75595576790566f3d36560fbe95c5d87a2`. Maintainers update the pin
+explicitly. The [release process](docs/RELEASING.md) requires stable Zig and
+Turso versions and a verified upstream Turso tag for stable publication.
 
 ```sh
 zig fetch --save=turso git+https://github.com/tzekid/turso.zig#master
 ```
 
-`v0.1.1-stable` is the locked stable maintenance branch for binding `0.1.1`,
-Zig `0.16.0`, and Turso SDK Kit `v0.7.1`. It does not receive nightly
-dependency updates:
+The `v0.1.1-stable` maintenance branch keeps its Zig and Turso pins fixed.
 
 ```sh
 zig fetch --save=turso git+https://github.com/tzekid/turso.zig#v0.1.1-stable
 ```
 
-Stable publication from any future stable branch requires stable versions of
-both upstreams and real Turso tag provenance.
-
-`zig fetch` records the resolved commit in `build.zig.zon`. Keep that hash in
-version control rather than depending on a moving branch name.
-
-Add the dependency's module to your executable in `build.zig`:
+Commit the `build.zig.zon` entry that `zig fetch` writes so downstream builds
+use the same revision. Add the module to your executable in `build.zig`.
 
 ```zig
 const std = @import("std");
 
 pub fn build(b: *std.Build) void {
     const target = b.standardTargetOptions(.{});
-    const optimize = b.standardOptimizeOption(.{});
+    const optimize = b.standardOptimizeOption(.{}) orelse .debug;
 
     const turso = b.dependency("turso", .{
         .target = target,
@@ -93,103 +131,20 @@ pub fn build(b: *std.Build) void {
 }
 ```
 
-## First program
-
-Create `src/main.zig`:
-
-~~~zig
-const std = @import("std");
-const turso = @import("turso");
-
-pub fn main() !void {
-    var database = try turso.Database.open(
-        std.heap.page_allocator,
-        .{ .path = ":memory:" },
-    );
-    defer database.deinit();
-
-    var connection = try database.connect(.{});
-    defer connection.deinit();
-
-    _ = try connection.exec(
-        "CREATE TABLE users(id INTEGER PRIMARY KEY, name TEXT NOT NULL)",
-        &.{},
-        .{},
-    );
-    _ = try connection.execParams(
-        "INSERT INTO users(name) VALUES (?1)",
-        .{"Ada"},
-        .{},
-    );
-
-    var rows = try connection.query(
-        "SELECT id, name FROM users",
-        &.{},
-        .{},
-    );
-    defer rows.deinit();
-
-    while (try rows.next()) |row| {
-        std.debug.print("{d}: {s}\n", .{
-            try row.get(i64, 0),
-            try row.get([]const u8, 1),
-        });
-    }
-}
-~~~
-
-Build and run it:
+Save the [first program](#first-program) as `src/main.zig`, then build and run it.
 
 ```sh
 zig build
 ./zig-out/bin/app
 ```
 
-The output is:
-
-```text
-1: Ada
-```
-
-Use a path such as `app.db` instead of `:memory:` when the database should
-survive after the process exits.
-
-## Contents
-
-- [Install](#install)
-- [First program](#first-program)
-- [Project status](#project-status)
-- [Common tasks](#common-tasks)
-  - [Bind values instead of formatting SQL](#bind-values-instead-of-formatting-sql)
-  - [Decode a row into a struct](#decode-a-row-into-a-struct)
-  - [Use a transaction](#use-a-transaction)
-- [Runnable examples](#runnable-examples)
-- [What is available](#what-is-available)
-- [Limits and expectations](#limits-and-expectations)
-- [Optional remote sync](#optional-remote-sync)
-- [Ownership basics](#ownership-basics)
-- [Build options](#build-options)
-- [SDK Kit coverage](#sdk-kit-coverage)
-- [Platforms and validation](#platforms-and-validation)
-- [More documentation](#more-documentation)
-- [License](#license)
-
-## Project status
-
-This is currently a hobby project I spun up with the help of LLMs in a couple of days for use in my personal projects.
-
-Always happy to receive feedback / critique.
-
-The project is new, unofficial, and pre-1.0. It is not an official Turso SDK
-and does not promise long-term API stability (yet). Test it against your own
-workload and keep backups of data you care about.
-
 ## Common tasks
 
 ### Bind values instead of formatting SQL
 
-`execParams` and `queryParams` accept tuples for positional parameters and
-structs for named parameters:
+For a `users(id INTEGER PRIMARY KEY, name TEXT NOT NULL)` table,
+`execParams` and `queryParams` accept a struct for named parameters or a tuple
+for positional ones.
 
 ```zig
 _ = try connection.execParams(
@@ -199,7 +154,7 @@ _ = try connection.execParams(
 );
 
 var rows = try connection.queryParams(
-    "SELECT name FROM users WHERE id = ?1",
+    "SELECT id, name FROM users WHERE id = ?1",
     .{@as(i64, 2)},
     .{},
 );
@@ -272,7 +227,7 @@ example; it is not run because it needs an endpoint.
 
 ## What is available
 
-The safe API currently covers:
+The safe API supports these operations.
 
 - memory and file databases
 - one-shot and reusable prepared statements
@@ -285,10 +240,10 @@ The safe API currently covers:
 - local encryption and VFS selection
 - optional caller-driven remote synchronization
 
-The exact pinned C declarations remain available under `turso.raw` for code
-that needs them.
-
 ## Limits and expectations
+
+I built this binding for my own projects with help from LLMs. Test it against
+your workload and keep backups of persistent data.
 
 - The safe database API is blocking. The C ABI declares asynchronous database
   opening, but it does not expose the complete database-level polling interface
@@ -344,28 +299,6 @@ The module exposes typed operations plus `runVoid`, `runConnection`, `pull`,
 and `sync` helpers. The caller still owns scheduling, transport, credentials,
 and retry policy. Read [the sync example](examples/sync.zig) before integrating
 it.
-
-## Ownership basics
-
-`Database`, `Connection`, `Statement`, `Rows`, `Transaction`, sync operations,
-and owned values are move-only by convention. Zig does not enforce move-only
-types, so do not copy these owners. Release children before their parents:
-
-```text
-Row < Rows/Statement < Transaction < Connection < Database
-```
-
-A text or blob slice returned from a `Row` borrows the native current row. It
-expires on the next operation on that statement. Use `row.toOwned` or an owned
-typed decode when the value must survive iteration.
-
-Only one execution or `Rows` lease can be active on a connection at a time.
-Call `finish`, `cancel`, or `deinit` before using the connection for another
-operation. The wrapper checks these lifetimes and reports or panics on invalid
-destruction order, but it cannot detect an owner copied by value.
-
-The full contract is in [docs/API.md](docs/API.md). Callback-specific lifetime
-and error rules are in [docs/CALLBACKS.md](docs/CALLBACKS.md).
 
 ## Build options
 

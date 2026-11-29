@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="334" viewBox="0 0 760 334" role="img" aria-labelledby="title desc">
+  <title id="title">Row and owner lifetimes</title>
+  <desc id="desc">A Row borrows from Rows or Statement. If a Transaction is active it must outlive its statements. The Connection outlives them and the Database outlives the Connection. A borrowed text or blob slice expires at the next statement step or when Rows is released. A copy made with row.toOwned or an owned decode survives until the caller frees it. Zig does not enforce move-only types.</desc>
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #222b32; }
+    .heading { font-size: 19px; font-weight: 650; }
+    .body { font-size: 16px; }
+    .code { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; font-size: 16px; }
+    .rule { stroke: #c6cbc7; }
+  </style>
+  <rect x="0.5" y="0.5" width="759" height="333" rx="12" fill="#faf8f2" stroke="#a8afa9"/>
+  <text x="24" y="33" class="heading">Lifetime order</text>
+  <text x="24" y="68" class="code">Row  &lt;  Rows / Statement  &lt;  Transaction  &lt;  Connection  &lt;  Database</text>
+  <text x="24" y="96" class="body">Parents outlive their children. Skip Transaction for a query on the connection.</text>
+  <line x1="24" y1="115" x2="736" y2="115" class="rule"/>
+
+  <text x="24" y="148" class="heading">One text or blob column</text>
+  <text x="218" y="181" class="body" text-anchor="middle">Current row</text>
+  <text x="451" y="181" class="code" text-anchor="middle">rows.next()</text>
+  <text x="707" y="181" class="body" text-anchor="end">Caller frees copy</text>
+  <path d="M451 190 V277" fill="none" stroke="#58636a" stroke-dasharray="4 4"/>
+
+  <text x="24" y="216" class="body">Borrowed slice</text>
+  <path d="M218 211 H451" fill="none" stroke="#98451d" stroke-width="5"/>
+  <circle cx="218" cy="211" r="5" fill="#98451d"/>
+  <path d="M451 203 V219" stroke="#98451d" stroke-width="4"/>
+  <text x="464" y="216" class="body">Expires before the step</text>
+
+  <text x="24" y="252" class="body">Owned copy</text>
+  <path d="M218 247 H699" fill="none" stroke="#17665c" stroke-width="5"/>
+  <circle cx="218" cy="247" r="5" fill="#17665c"/>
+  <path d="M699 239 V255" stroke="#17665c" stroke-width="4"/>
+  <text x="218" y="276" class="code" text-anchor="middle">row.toOwned or owned decode</text>
+
+  <line x1="24" y1="292" x2="736" y2="292" class="rule"/>
+  <text x="24" y="318" class="body">Zig does not enforce move-only types. Keep a single owner for each handle.</text>
+</svg>
