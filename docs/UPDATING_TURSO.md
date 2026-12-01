@@ -6,12 +6,10 @@ status, or behavior.
 
 ## 1. Establish immutable provenance
 
-Use a separate Turso checkout. Select an annotated release tag; a `main`
-commit is acceptable on `master` only when a needed fix is not yet released:
+Use a separate Turso checkout. Select an annotated stable release tag for `master`:
 
 ```sh
 git -C /path/to/turso fetch --tags origin main
-git -C /path/to/turso rev-parse 'origin/main^{commit}' # development
 git -C /path/to/turso rev-parse '<tag>^{tag}'           # stable release
 git -C /path/to/turso rev-parse '<tag>^{commit}'        # stable release
 git -C /path/to/turso show -s --format='%ct %cI' '<commit>'
@@ -114,8 +112,8 @@ An input update changes `master` without changing the binding version or
 publishing assets. Update `CHANGELOG.md` even when downstream Zig source remains
 compatible and run the ABI, behavior, and hosted gates.
 
-Stable publication is a separate compatibility event. It first replaces any
-prerelease Turso input with a stable version and real tag provenance,
-then runs deterministic package assembly and extracted-consumer smoke tests.
+Stable publication is a separate compatibility event. Verify the stable pins
+and annotated Turso tag provenance, then run deterministic package assembly
+and extracted-consumer smoke tests.
 Publish only after the release commit is green and the annotated tags point to
 the exact audited commits.

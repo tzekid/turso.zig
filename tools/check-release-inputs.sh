@@ -96,16 +96,9 @@ fi
 if [[ $skip_ref == false ]]; then
   branch=$(git -C "$source_root" symbolic-ref --quiet --short HEAD || true)
   exact_tag=$(git -C "$source_root" describe --exact-match --tags HEAD 2>/dev/null || true)
-  stable_ref=$(
-    git -C "$source_root" branch --all --contains HEAD --format='%(refname:short)' |
-      grep -E '(^|/)v[0-9]+\.[0-9]+\.[0-9]+-stable$' |
-      head -1 ||
-      true
-  )
   expected_tag="v$binding_version"
-  if [[ ! $branch =~ ^v[0-9]+\.[0-9]+\.[0-9]+-stable$ &&
-    -z $stable_ref && $exact_tag != "$expected_tag" ]]; then
-    fail "run from a stable branch or the exact release tag $expected_tag; current branch is ${branch:-detached}"
+  if [[ $branch != master && $exact_tag != "$expected_tag" ]]; then
+    fail "run from master or the exact release tag $expected_tag; current branch is ${branch:-detached}"
   fi
 fi
 

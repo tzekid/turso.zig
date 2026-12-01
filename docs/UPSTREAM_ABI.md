@@ -2,7 +2,7 @@
 
 ## Scope and authority
 
-The stable maintenance candidate pins annotated Turso tag `v0.8.4`
+Master pins annotated Turso tag `v0.8.4`
 at `72eafab83fee6ad5876657c5861b1fc9e5a39ec1`. Relative to the previous
 development pin, the sync header body and exported function set are unchanged.
 The base SDK appends `page_codec` and `open_flags` to
@@ -17,7 +17,7 @@ The detailed stable baseline below is pinned to final annotated tag `v0.7.1` (ta
 `4a88feb7caef869c16f6215b6dc51eafd5b3e54e`. Links below use that immutable
 release commit.
 
-`master` currently promotes development channel `main` at commit
+The former development branch pinned Turso `main` at commit
 `6e527a75595576790566f3d36560fbe95c5d87a2`, declared version
 `0.8.0-pre.2`. The base header body remains byte-identical to the stable
 baseline. The sync header changes comments only; its promoted body digest is

@@ -9,7 +9,7 @@ This is an unofficial, pre-1.0 binding to Turso's public SDK Kit. The Zig API
 may change before 1.0.
 
 [![CI](https://github.com/tzekid/turso.zig/actions/workflows/ci.yml/badge.svg)](https://github.com/tzekid/turso.zig/actions/workflows/ci.yml)
-[![Zig master](https://img.shields.io/badge/Zig-master-f7a41d)](https://ziglang.org/download/)
+[![Zig 0.17.1](https://img.shields.io/badge/Zig-0.17.1-f7a41d)](https://ziglang.org/download/)
 [![MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 [First program](#first-program) · [Ownership](#ownership-basics) · [Install](#install) · [Examples](#runnable-examples) · [SDK Kit coverage](#sdk-kit-coverage) · [Platforms](#platforms-and-validation)
@@ -75,9 +75,7 @@ Rust and Cargo 1.88 or newer and a C toolchain. Choose Zig to match the binding.
 | Channel | Zig | Turso SDK Kit |
 | --- | --- | --- |
 | `v0.1.0` release tag | `0.16.0` | `v0.7.0` |
-| `v0.1.1-stable` maintenance branch | `0.16.0` | `v0.7.1` |
-| `maintenance/stable-zig-turso` (unreleased candidate) | `0.17.1` | `v0.8.4` |
-| `master` (development) | `0.18.0-dev.253+16d31ceed` | `0.8.0-pre.2` |
+| `master` | `0.17.1` | `v0.8.4` |
 
 For the tagged release, use Zig `0.16.0` and the
 [release documentation](https://github.com/tzekid/turso.zig/tree/v0.1.0).
@@ -86,21 +84,14 @@ For the tagged release, use Zig `0.16.0` and the
 zig fetch --save=turso git+https://github.com/tzekid/turso.zig#v0.1.0
 ```
 
-To try the current stable toolchain pair before it is tagged:
+For the latest code on `master`, use Zig `0.17.1`:
 
 ```sh
-zig fetch --save=turso git+https://github.com/tzekid/turso.zig#maintenance/stable-zig-turso
+zig fetch --save=turso git+https://github.com/tzekid/turso.zig#master
 ```
 
-The separate `master` branch tracks unreleased development inputs. The
-[release process](docs/RELEASING.md) requires native CI and a verified Turso tag
-before publication.
-
-The `v0.1.1-stable` maintenance branch keeps its Zig and Turso pins fixed.
-
-```sh
-zig fetch --save=turso git+https://github.com/tzekid/turso.zig#v0.1.1-stable
-```
+The [release process](docs/RELEASING.md) requires native CI and a verified
+Turso tag before publishing a binding release.
 
 Commit the `build.zig.zon` entry that `zig fetch` writes so downstream builds
 use the same revision. Add the module to your executable in `build.zig`.

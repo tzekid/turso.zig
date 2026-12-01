@@ -4,7 +4,7 @@ Releases are tied to an exact Turso SDK Kit tag. A release is ready only after
 the wrapper, the C headers, the native libraries, and clean downstream
 consumers have passed the target-native CI matrix.
 
-## Stable maintenance inputs
+## Current master inputs
 
 | Item | Value |
 | --- | --- |
@@ -19,9 +19,9 @@ consumers have passed the target-native CI matrix.
 | `turso_sync.h` body SHA-256 | `f9de9cb7eab356e59fd7efdbc02c6a35598588202297535436ecfeaa8ad7bda1` |
 | Reproducible source epoch | `1795165696` |
 
-The maintenance branch is a candidate, not a release. The historical
-`v0.1.1-stable` branch and release tags keep their locked pins.
-The publication guard still requires a stable release ref.
+Master tracks stable Zig and Turso versions. Existing release tags retain
+their original pins. Packaging can run from master or the matching release
+tag; only the tag publishes a release.
 
 For a future stable release, the tag object and peeled commit are recorded
 separately. Vendored headers carry wrapper attribution above the upstream
