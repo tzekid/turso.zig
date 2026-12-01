@@ -3,7 +3,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [master]
+    branches: [master, "maintenance/stable-*"]
   workflow_dispatch:
   workflow_call:
 
@@ -157,14 +157,18 @@ jobs:
           tools/check-abi-symbols.sh --header-only
           tools/check-abi-symbols.sh --sync --header-only
           test "$(zig version)" = "$ZIG_VERSION"
-          if tools/check-release-inputs.sh --skip-tree-state --skip-ref 2>release-guard.log; then
-            echo "prerelease Turso inputs unexpectedly passed the stable release guard" >&2
-            exit 1
+          if grep -q '^pub const upstream_channel = "tag";$' src/version.zig; then
+            tools/check-release-inputs.sh --skip-tree-state --skip-ref
+          else
+            if tools/check-release-inputs.sh --skip-tree-state --skip-ref 2>release-guard.log; then
+              echo "development inputs unexpectedly passed the stable release guard" >&2
+              exit 1
+            fi
+            case "$ZIG_VERSION" in
+              *-*) grep -F "Zig must be stable" release-guard.log ;;
+              *) grep -F "Turso must be stable" release-guard.log ;;
+            esac
           fi
-          case "$ZIG_VERSION" in
-            *-*) grep -F "Zig must be stable" release-guard.log ;;
-            *) grep -F "Turso must be stable" release-guard.log ;;
-          esac
           git diff --exit-code
 
   linux-x64:

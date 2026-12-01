@@ -1,7 +1,7 @@
 /*
- * Vendored from https://github.com/tursodatabase/turso/blob/6e527a75595576790566f3d36560fbe95c5d87a2/sync/sdk-kit/turso_sync.h
- * Upstream channel: main
- * Upstream commit: 6e527a75595576790566f3d36560fbe95c5d87a2
+ * Vendored from https://github.com/tursodatabase/turso/blob/72eafab83fee6ad5876657c5861b1fc9e5a39ec1/sync/sdk-kit/turso_sync.h
+ * Upstream tag: v0.8.4
+ * Upstream commit: 72eafab83fee6ad5876657c5861b1fc9e5a39ec1
  * Copyright the Turso project contributors. Licensed under the MIT License.
  * The upstream header follows unchanged below this attribution block.
  */

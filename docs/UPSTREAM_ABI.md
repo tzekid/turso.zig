@@ -2,6 +2,16 @@
 
 ## Scope and authority
 
+The stable maintenance candidate pins annotated Turso tag `v0.8.4`
+at `72eafab83fee6ad5876657c5861b1fc9e5a39ec1`. Relative to the previous
+development pin, the sync header body and exported function set are unchanged.
+The base SDK appends `page_codec` and `open_flags` to
+`turso_database_config_t`. Callers of the raw C ABI must rebuild. For the
+safe API, both regular and sync constructors pass a null codec and default
+open flags, retaining their existing behavior. Custom codecs and read-only
+opens are not exposed by the safe wrapper. The C probe checks the new layout
+and the Zig ABI test covers the codec callback calling convention and arity.
+
 The detailed stable baseline below is pinned to final annotated tag `v0.7.1` (tag object
 `31cdceeb07d3b294e5b2f13b03cfdbbf59769b78`) and its peeled source commit
 `4a88feb7caef869c16f6215b6dc51eafd5b3e54e`. Links below use that immutable

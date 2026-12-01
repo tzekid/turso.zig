@@ -109,6 +109,10 @@ PROBE_OFFSET(database_config, turso_database_config_t, experimental_features)
 PROBE_OFFSET(database_config, turso_database_config_t, vfs)
 PROBE_OFFSET(database_config, turso_database_config_t, encryption_cipher)
 PROBE_OFFSET(database_config, turso_database_config_t, encryption_hexkey)
+PROBE_OFFSET(database_config, turso_database_config_t, page_codec)
+PROBE_OFFSET(database_config, turso_database_config_t, open_flags)
+PROBE_LAYOUT(page_codec, turso_page_codec_v1_t)
+PROBE_LAYOUT(page_codec_header_info, turso_page_codec_header_info_t)
 
 /*
  * These assignments force an independent C compiler to validate the callback

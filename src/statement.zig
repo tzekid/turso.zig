@@ -67,9 +67,9 @@ pub const Statement = struct {
         return std.math.cast(usize, count) orelse error.IntegerOverflow;
     }
 
-    /// Copy one parameter's native SQL name. Positions are one-based. The
-    /// pinned engine canonicalizes anonymous `?` slots to `?NNN`; a null result
-    /// is reserved for a native slot without a name. The caller owns the bytes.
+    /// Copy one parameter's native SQL name. Positions are one-based.
+    /// Anonymous `?` parameters and unused sparse slots have no name.
+    /// Explicit names such as `?5` retain their prefix. The caller owns the bytes.
     pub fn parameterName(
         self: *const Statement,
         allocator: std.mem.Allocator,

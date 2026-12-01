@@ -196,6 +196,8 @@ pub const NativeConfig = struct {
             .vfs = optionalPtr(result.vfs),
             .encryption_cipher = optionalPtr(result.local_cipher),
             .encryption_hexkey = optionalPtr(result.local_key),
+            .page_codec = null,
+            .open_flags = raw.TURSO_DATABASE_OPEN_DEFAULT,
         };
         result.sync = .{
             .path = result.path.ptr,

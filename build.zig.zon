@@ -1,12 +1,12 @@
 .{
     .name = .turso,
-    .version = "0.1.1",
+    .version = "0.2.0",
     .fingerprint = 0x18fb0b7e7b06fd7d, // Changing this has security and trust implications.
-    .minimum_zig_version = "0.18.0-dev.253+16d31ceed",
+    .minimum_zig_version = "0.17.1",
     .dependencies = .{
         .turso_native = .{
-            .url = "https://github.com/tursodatabase/turso/archive/6e527a75595576790566f3d36560fbe95c5d87a2.tar.gz",
-            .hash = "N-V-__8AADSU3gJ2m0iao7tlMOrDWVZW3oJjYQEf7rh-RdUr",
+            .url = "https://github.com/tursodatabase/turso/archive/72eafab83fee6ad5876657c5861b1fc9e5a39ec1.tar.gz",
+            .hash = "N-V-__8AAMYRlwSxmz3h5c0aOsOA9meSmEuNt0duifIvaRCJ",
             .lazy = true,
         },
     },

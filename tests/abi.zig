@@ -49,6 +49,12 @@ extern fn turso_zig_probe_offset_database_config_experimental_features() usize;
 extern fn turso_zig_probe_offset_database_config_vfs() usize;
 extern fn turso_zig_probe_offset_database_config_encryption_cipher() usize;
 extern fn turso_zig_probe_offset_database_config_encryption_hexkey() usize;
+extern fn turso_zig_probe_offset_database_config_page_codec() usize;
+extern fn turso_zig_probe_offset_database_config_open_flags() usize;
+extern fn turso_zig_probe_size_page_codec() usize;
+extern fn turso_zig_probe_align_page_codec() usize;
+extern fn turso_zig_probe_size_page_codec_header_info() usize;
+extern fn turso_zig_probe_align_page_codec_header_info() usize;
 extern fn turso_zig_probe_callback_signatures() c_int;
 
 test "all pinned enum constants retain their ABI values" {
@@ -179,6 +185,8 @@ test "core public structs retain C layout" {
         vfs: [*c]const u8,
         encryption_cipher: [*c]const u8,
         encryption_hexkey: [*c]const u8,
+        page_codec: [*c]const raw.turso_page_codec_v1_t,
+        open_flags: u32,
     };
 
     try expectLayout(raw.turso_slice_ref_t, SliceRef);
@@ -239,12 +247,19 @@ test "independent C probe agrees with every public base struct layout" {
     try expectOffset(raw.turso_database_config_t, "vfs", turso_zig_probe_offset_database_config_vfs);
     try expectOffset(raw.turso_database_config_t, "encryption_cipher", turso_zig_probe_offset_database_config_encryption_cipher);
     try expectOffset(raw.turso_database_config_t, "encryption_hexkey", turso_zig_probe_offset_database_config_encryption_hexkey);
+    try expectOffset(raw.turso_database_config_t, "page_codec", turso_zig_probe_offset_database_config_page_codec);
+    try expectOffset(raw.turso_database_config_t, "open_flags", turso_zig_probe_offset_database_config_open_flags);
+    try expectProbe(raw.turso_page_codec_v1_t, turso_zig_probe_size_page_codec, turso_zig_probe_align_page_codec);
+    try expectProbe(raw.turso_page_codec_header_info_t, turso_zig_probe_size_page_codec_header_info, turso_zig_probe_align_page_codec_header_info);
     try std.testing.expectEqual(@as(c_int, 1), turso_zig_probe_callback_signatures());
 }
 
 test "all base SDK entry points retain function arity and C calling convention" {
     comptime {
         assertCFunctionPointer(raw.turso_context_destructor_t, 1);
+        assertCFunctionPointer(raw.turso_page_codec_destroy_t, 1);
+        assertCFunctionPointer(raw.turso_page_codec_probe_header_t, 5);
+        assertCFunctionPointer(raw.turso_page_codec_transform_t, 8);
         assertCFunctionPointer(raw.turso_value_destructor_t, 1);
         assertCFunctionPointer(raw.turso_scalar_function_t, 5);
         assertCFunctionPointer(raw.turso_aggregate_init_function_t, 1);
@@ -311,6 +326,8 @@ test "raw ABI executes SELECT 1" {
         .vfs = null,
         .encryption_cipher = null,
         .encryption_hexkey = null,
+        .page_codec = null,
+        .open_flags = raw.TURSO_DATABASE_OPEN_DEFAULT,
     };
 
     var database: ?*const raw.turso_database_t = null;

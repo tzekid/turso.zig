@@ -76,7 +76,8 @@ Rust and Cargo 1.88 or newer and a C toolchain. Choose Zig to match the binding.
 | --- | --- | --- |
 | `v0.1.0` release tag | `0.16.0` | `v0.7.0` |
 | `v0.1.1-stable` maintenance branch | `0.16.0` | `v0.7.1` |
-| `master` (examples on this page) | `0.18.0-dev.253+16d31ceed` | `0.8.0-pre.2` |
+| `maintenance/stable-zig-turso` (unreleased candidate) | `0.17.1` | `v0.8.4` |
+| `master` (development) | `0.18.0-dev.253+16d31ceed` | `0.8.0-pre.2` |
 
 For the tagged release, use Zig `0.16.0` and the
 [release documentation](https://github.com/tzekid/turso.zig/tree/v0.1.0).
@@ -85,15 +86,15 @@ For the tagged release, use Zig `0.16.0` and the
 zig fetch --save=turso git+https://github.com/tzekid/turso.zig#v0.1.0
 ```
 
-To run the example above, use `master`. It contains unreleased binding
-`0.1.1` work and pins Turso's `main` at
-`6e527a75595576790566f3d36560fbe95c5d87a2`. Maintainers update the pin
-explicitly. The [release process](docs/RELEASING.md) requires stable Zig and
-Turso versions and a verified upstream Turso tag for stable publication.
+To try the current stable toolchain pair before it is tagged:
 
 ```sh
-zig fetch --save=turso git+https://github.com/tzekid/turso.zig#master
+zig fetch --save=turso git+https://github.com/tzekid/turso.zig#maintenance/stable-zig-turso
 ```
+
+The separate `master` branch tracks unreleased development inputs. The
+[release process](docs/RELEASING.md) requires native CI and a verified Turso tag
+before publication.
 
 The `v0.1.1-stable` maintenance branch keeps its Zig and Turso pins fixed.
 

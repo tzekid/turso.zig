@@ -29,6 +29,11 @@ is pre-1.0.
 
 ### Changed
 
+- Stable maintenance candidate: Zig 0.17.1 and Turso SDK Kit v0.8.4. Updated
+  the native database config layout while retaining the safe wrapper defaults.
+- Parameter metadata now follows Turso 0.8.4: anonymous `?` parameters have no
+  name instead of a synthesized `?NNN`. Ordinal binding remains one-based.
+
 - Updated the development compiler pin to Zig `0.18.0-dev.253+16d31ceed`.
 - Kept the binding version at `0.1.1` while moving `master` to Zig `0.17.0`
   and Turso main commit `6e527a75595576790566f3d36560fbe95c5d87a2`

@@ -68,12 +68,10 @@ jobs:
           upstream="$RUNNER_TEMP/turso-upstream"
           git clone --filter=blob:none --no-checkout \
             https://github.com/tursodatabase/turso.git "$upstream"
-          git -C "$upstream" checkout --detach \
-            4a88feb7caef869c16f6215b6dc51eafd5b3e54e
-          test "$(git -C "$upstream" rev-parse 'v0.7.1^{tag}')" = \
-            31cdceeb07d3b294e5b2f13b03cfdbbf59769b78
-          test "$(git -C "$upstream" rev-parse 'v0.7.1^{commit}')" = \
-            4a88feb7caef869c16f6215b6dc51eafd5b3e54e
+          commit=$(sed -nE 's/^pub const upstream_commit = "([a-f0-9]{40})";$/\1/p' src/version.zig)
+          test -n "$commit"
+          git -C "$upstream" checkout --detach "$commit"
+          tools/check-release-inputs.sh --skip-tree-state --upstream-root "$upstream"
           echo "UPSTREAM_ROOT=$upstream" >> "$GITHUB_ENV"
 
       - name: Assemble twice and smoke the extracted source package

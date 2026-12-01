@@ -10,22 +10,22 @@ include/turso.h is copied from:
 
   Project: Turso Database
   Source: https://github.com/tursodatabase/turso
-  Development channel: main
-  Declared version: 0.8.0-pre.2
-  Commit: 6e527a75595576790566f3d36560fbe95c5d87a2
+  Release tag: v0.8.4
+  Declared version: 0.8.4
+  Commit: 72eafab83fee6ad5876657c5861b1fc9e5a39ec1
   Path: sdk-kit/turso.h
-  Upstream body SHA-256: 14ee49b4f6c00e3f8c3c710b4df1c316ecc0802e1d8b19815d8caab09f2b70cb
+  Upstream body SHA-256: 4e68f1979e239c675cfb39975e2f5120f481d6fb91f3777fd06b80a7872280a6
   License: MIT
   Copyright 2024 the Turso authors
 
-include/turso_sync.h is copied from the same development commit:
+include/turso_sync.h is copied from the same release commit:
 
   Path: sync/sdk-kit/turso_sync.h
   Upstream body SHA-256: f9de9cb7eab356e59fd7efdbc02c6a35598588202297535436ecfeaa8ad7bda1
   License: MIT
   Copyright 2024 the Turso authors
 
-Source-mode builds download and compile the pinned Turso development commit. Turso's
+Source-mode builds download and compile the pinned Turso release commit. Turso's
 LICENSE.md and NOTICE.md apply to that source and the resulting native library.
 Release archives that redistribute a native Turso library must include those
 upstream files.

@@ -4,27 +4,24 @@ Releases are tied to an exact Turso SDK Kit tag. A release is ready only after
 the wrapper, the C headers, the native libraries, and clean downstream
 consumers have passed the target-native CI matrix.
 
-## Current inputs are not releasable
+## Stable maintenance inputs
 
 | Item | Value |
 | --- | --- |
-| turso.zig version | `0.1.1` |
-| Zig | `0.18.0-dev.253+16d31ceed` |
+| turso.zig version | `0.2.0` (unreleased) |
+| Zig | `0.17.1` |
 | Rust | `1.88` |
-| Turso development version | `0.8.0-pre.2` |
-| Turso channel | `main` |
-| Turso commit | `6e527a75595576790566f3d36560fbe95c5d87a2` |
-| Zig package hash | `N-V-__8AADSU3gJ2m0iao7tlMOrDWVZW3oJjYQEf7rh-RdUr` |
-| `turso.h` body SHA-256 | `14ee49b4f6c00e3f8c3c710b4df1c316ecc0802e1d8b19815d8caab09f2b70cb` |
+| Turso annotated tag | `v0.8.4` |
+| Turso tag object | `a851dc5b52e4da9ae5c784fa0f7ac17f6d8e7a6f` |
+| Turso commit | `72eafab83fee6ad5876657c5861b1fc9e5a39ec1` |
+| Zig package hash | `N-V-__8AAMYRlwSxmz3h5c0aOsOA9meSmEuNt0duifIvaRCJ` |
+| `turso.h` body SHA-256 | `4e68f1979e239c675cfb39975e2f5120f481d6fb91f3777fd06b80a7872280a6` |
 | `turso_sync.h` body SHA-256 | `f9de9cb7eab356e59fd7efdbc02c6a35598588202297535436ecfeaa8ad7bda1` |
-| Reproducible source epoch | `1785419245` |
+| Reproducible source epoch | `1795165696` |
 
-These are the reproducible inputs on `master`, not release candidates.
-`tools/check-release-inputs.sh` rejects the `-pre` Turso version, null tag
-provenance, and the `master` branch. Preparing a stable release is a separate
-change that selects a stable Turso version, records a real annotated Turso tag,
-and deliberately decides the binding version. The `v0.1.1-stable` branch remains the locked stable
-baseline.
+The maintenance branch is a candidate, not a release. The historical
+`v0.1.1-stable` branch and release tags keep their locked pins.
+The publication guard still requires a stable release ref.
 
 For a future stable release, the tag object and peeled commit are recorded
 separately. Vendored headers carry wrapper attribution above the upstream
