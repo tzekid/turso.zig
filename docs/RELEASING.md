@@ -14,7 +14,7 @@ consumers have passed the target-native CI matrix.
 | Turso annotated tag | `v0.8.4` |
 | Turso tag object | `a851dc5b52e4da9ae5c784fa0f7ac17f6d8e7a6f` |
 | Turso commit | `72eafab83fee6ad5876657c5861b1fc9e5a39ec1` |
-| Zig package hash | `N-V-__8AAMYRlwSxmz3h5c0aOsOA9meSmEuNt0duifIvaRCJ` |
+| Zig package hash | `N-V-__8AAMYRlwT6bxOmF67ZqhutSv4Si11TncrTc0GDZMyO` |
 | `turso.h` body SHA-256 | `4e68f1979e239c675cfb39975e2f5120f481d6fb91f3777fd06b80a7872280a6` |
 | `turso_sync.h` body SHA-256 | `f9de9cb7eab356e59fd7efdbc02c6a35598588202297535436ecfeaa8ad7bda1` |
 | Reproducible source epoch | `1795165696` |
