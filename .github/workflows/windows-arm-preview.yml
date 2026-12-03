@@ -86,7 +86,7 @@ jobs:
         id: pure
         continue-on-error: true
         timeout-minutes: 10
-        run: zig build test-pure -Doptimize=Debug --summary all
+        run: zig build test-pure -Dtarget=aarch64-windows-msvc -Doptimize=Debug --summary all
 
       - name: Build one ReleaseSafe native static artifact
         id: artifact
