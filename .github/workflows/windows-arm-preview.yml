@@ -54,9 +54,18 @@ jobs:
             throw "Expected an ARM64 runner, got $env:PROCESSOR_ARCHITECTURE"
           }
 
-          $zigEnvironment = (zig env | Out-String | ConvertFrom-Json)
-          if ($zigEnvironment.target -notmatch "^aarch64-windows") {
-            throw "Expected native ARM64 Zig, got $($zigEnvironment.target)"
+          # Zig 0.17 emits Zig notation, not JSON.
+          $zigEnvironment = zig env | Out-String
+          if ($LASTEXITCODE -ne 0) {
+            throw "zig env failed with exit code $LASTEXITCODE"
+          }
+          $zigTargets = [regex]::Matches($zigEnvironment, '(?m)^\s*\.target\s*=\s*"([^"\r\n]+)"\s*,?\r?$')
+          if ($zigTargets.Count -ne 1) {
+            throw "Expected exactly one target field from zig env, got $($zigTargets.Count)"
+          }
+          $zigTarget = $zigTargets[0].Groups[1].Value
+          if ($zigTarget -cnotmatch '^aarch64-windows(?:[.-]|$)') {
+            throw "Expected native ARM64 Zig, got $zigTarget"
           }
 
           $rustDetails = rustc -Vv | Out-String
@@ -68,7 +77,7 @@ jobs:
             "## Windows ARM64 toolchains"
             ""
             "- Runner architecture: ``$env:PROCESSOR_ARCHITECTURE``"
-            "- Zig target: ``$($zigEnvironment.target)``"
+            "- Zig target: ``$zigTarget``"
             "- Rust host: ``aarch64-pc-windows-msvc``"
             "- Tracking issue: https://github.com/tzekid/turso.zig/issues/4"
           ) | Add-Content -Path $env:GITHUB_STEP_SUMMARY
